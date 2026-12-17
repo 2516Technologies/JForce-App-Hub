@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J Force App Portal (prototype)</title>
+<meta name="claude:search" content="A prototype app portal landing page for a small coaching business. It shows a welcome header and three large app buttons (leave tracker, expense tracker, member app) in a purple and white look with a switch between light and dark mode. Similar to a company intranet or app launcher home screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--surface:#faf8fb;--line:#e6e0ea;--fg:#151017;--muted:#6a6272;--brand:#684680;--btn:#684680;--btn-fg:#ffffff;--soft:#efe9f4;--display:'Playfair Display',Georgia,'Times New Roman',serif;--body:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif}
+[data-theme="dark"]{--bg:#141018;--surface:#1c1722;--line:#352d3d;--fg:#f2eef5;--muted:#a79eb0;--brand:#c6a9e0;--btn:#7f5aa1;--btn-fg:#ffffff;--soft:#2a2133}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5;transition:background .2s,color .2s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,4vw,40px);border-bottom:1px solid var(--line)}
+.mark{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:.01em;color:var(--fg);display:flex;align-items:baseline;gap:8px}
+.mark b{color:var(--brand);font-weight:600}
+.mark small{font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.mode button{font:600 12px var(--body);border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg)}
+.mode button:focus-visible,.app:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+<header class="top">
+  <div class="mark"><span>J <b>Force</b></span><small>App Portal</small></div>
+  <div class="mode" role="group" aria-label="Color mode">
+    <button type="button" id="m-light" aria-pressed="true">Light</button>
+    <button type="button" id="m-dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:clamp(28px,6vw,64px) clamp(16px,4vw,40px) 40px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 12px}
+.lede{color:var(--muted);max-width:56ch;margin:0 0 36px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.app{display:flex;flex-direction:column;gap:14px;text-align:left;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;cursor:pointer;font-family:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.app:hover{transform:translateY(-2px);border-color:var(--brand);box-shadow:0 8px 24px -12px var(--brand)}
+.ico{width:48px;height:48px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center}
+.ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app h2{font-family:var(--display);font-weight:600;font-size:21px;margin:0}
+.app p{margin:0;color:var(--muted);font-size:13.5px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.go{background:var(--btn);color:var(--btn-fg);font-weight:600;font-size:13px;padding:9px 16px;border-radius:999px}
+.tag{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.note{margin-top:34px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:13px;font-weight:500;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<main class="wrap">
+  <p class="eyebrow">Your tools, in one place</p>
+  <h1>Welcome to the J Force portal</h1>
+  <p class="lede">Choose an app to get started. Each one opens in its own page, and your color mode carries across.</p>
+
+  <section class="grid" aria-label="Apps">
+    <a class="app" href="https://2516technologies.github.io/JForceTracker/" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/></svg></span>
+      <h2>Leave &amp; Goals Tracker</h2>
+      <p>Balances, time off requests and approvals, team calendar, annual goals and the leave policy.</p>
+      <span class="row"><span class="go">Open app</span><span class="tag">Prototype</span></span>
+    </a>
+
+    <button class="app" type="button" data-soon="Expense Tracker">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>
+      <h2>Expense Tracker</h2>
+      <p>Log expenses, attach receipts and keep a running view of spending.</p>
+      <span class="row"><span class="go">Open app</span><span class="tag">In progress</span></span>
+    </button>
+
+    <button class="app" type="button" data-soon="Women Who Lead">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.2 4 2 4 4.8"/></svg></span>
+      <h2>Women Who Lead</h2>
+      <p>Members, community and events for the Women Who Lead network.</p>
+      <span class="row"><span class="go">Open app</span><span class="tag">In progress</span></span>
+    </button>
+  </section>
+
+  <p class="note">Prototype for review. Only the Leave &amp; Goals Tracker is linked; the other buttons will point to their apps once those are final. Your mode choice saves in this browser only.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var root=document.documentElement, L=document.getElementById('m-light'), D=document.getElementById('m-dark');
+  function set(t,save){
+    if(t==='dark'){root.setAttribute('data-theme','dark')}else{root.removeAttribute('data-theme')}
+    L.setAttribute('aria-pressed',String(t!=='dark'));D.setAttribute('aria-pressed',String(t==='dark'));
+    if(save){try{localStorage.setItem('jf-portal-theme',t)}catch(e){}}
+  }
+  var saved=null;try{saved=localStorage.getItem('jf-portal-theme')}catch(e){}
+  set(saved==='dark'?'dark':'light',false);
+  L.addEventListener('click',function(){set('light',true)});
+  D.addEventListener('click',function(){set('dark',true)});
+  var toast=document.getElementById('toast'),tm;
+  document.querySelectorAll('[data-soon]').forEach(function(b){
+    b.addEventListener('click',function(){
+      toast.textContent=b.getAttribute('data-soon')+' link goes here once the app is ready.';
+      toast.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('on')},2600);
+    });
+  });
+})();
+</script>
+</body>
+</html>
