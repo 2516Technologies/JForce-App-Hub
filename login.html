@@ -115,7 +115,10 @@ input:focus-visible,.primary:focus-visible,.link:focus-visible{outline:3px solid
   if(!window.jf){say('Sign in could not load. Refresh the page.',true);return}
 
   var params=new URLSearchParams(location.search);
-  if(jf.linkError){view('forgot');say('That reset link has expired or was already used. Request a new one.',true)}
+  /* Reset emails carry a token_hash. It is only used up when the new password is saved, so email scanners cannot spend it. */
+  var hashToken=params.get('type')==='recovery'?params.get('token_hash'):null,verified=false;
+  if(hashToken){view('new')}
+  else if(jf.linkError){view('forgot');say('That reset link has expired or was already used. Request a new one.',true)}
   else if(jf.recovery||params.has('change')){
     jf.client.auth.getSession().then(function(r){
       if(r.data.session){view('new')}else{view('signin');say('Sign in first to change your password.')}
@@ -138,6 +141,11 @@ input:focus-visible,.primary:focus-visible,.link:focus-visible{outline:3px solid
   });
   submit('f-new',async function(f){
     if(f.password.value!==f.confirm.value){say('The passwords do not match.',true);return}
+    if(hashToken&&!verified){
+      var v=await jf.client.auth.verifyOtp({token_hash:hashToken,type:'recovery'});
+      if(v.error){hashToken=null;history.replaceState(null,'',location.pathname);view('forgot');say('That reset link has expired or was already used. Request a new one.',true);return}
+      verified=true;history.replaceState(null,'',location.pathname);
+    }
     var r=await jf.client.auth.updateUser({password:f.password.value});
     if(r.error){say(r.error.message,true);return}
     say('Password saved. Opening the portal…');
