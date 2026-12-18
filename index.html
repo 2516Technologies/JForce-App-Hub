@@ -14,24 +14,31 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5;transition:background .2s,color .2s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.gate main{visibility:hidden}
 </style>
 </head>
-<body>
+<body class="gate">
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,4vw,40px);border-bottom:1px solid var(--line)}
-.mark{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:.01em;color:var(--fg);display:flex;align-items:baseline;gap:8px}
+.mark{white-space:nowrap;font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:.01em;color:var(--fg);display:flex;align-items:baseline;gap:8px}
 .mark b{color:var(--brand);font-weight:600}
 .mark small{font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
 .mode button{font:600 12px var(--body);border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
 .mode button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg)}
+.who{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.who a,.who button.out{font:600 12px var(--body);color:var(--brand);background:none;border:0;padding:4px;cursor:pointer;text-decoration:none}
 .mode button:focus-visible,.app:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 </style>
 <header class="top">
   <div class="mark"><span>J <b>Force</b></span><small>App Portal</small></div>
+  <div class="who">
+    <a href="login.html?change=1">Change password</a>
+    <button type="button" class="out" id="signout">Sign out</button>
   <div class="mode" role="group" aria-label="Color mode">
     <button type="button" id="m-light" aria-pressed="true">Light</button>
     <button type="button" id="m-dark" aria-pressed="false">Dark</button>
+  </div>
   </div>
 </header>
 
@@ -56,7 +63,7 @@ h1{font-family:var(--display);font-weight:500;font-size:clamp(30px,5vw,46px);lin
 </style>
 <main class="wrap">
   <p class="eyebrow">Your tools, in one place</p>
-  <h1>Welcome to the J Force portal</h1>
+  <h1 id="hello">Welcome to the J Force portal</h1>
   <p class="lede">Choose an app to get started. Each one opens in its own page, and your color mode carries across.</p>
 
   <section class="grid" aria-label="Apps">
@@ -105,6 +112,23 @@ h1{font-family:var(--display);font-weight:500;font-size:clamp(30px,5vw,46px);lin
       toast.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('on')},2600);
     });
   });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script>
+(async function(){
+  if(!window.jf){location.replace('login.html');return}
+  if(jf.recovery||jf.linkError){location.replace('login.html'+location.hash);return}
+  var p=await jf.profile();
+  if(!p){
+    var s=(await jf.client.auth.getSession()).data.session;
+    if(s)await jf.signOut();
+    location.replace('login.html'+(s?'?denied=1':''));return;
+  }
+  document.getElementById('hello').textContent='Welcome, '+p.first_name;
+  document.body.classList.remove('gate');
+  document.getElementById('signout').addEventListener('click',async function(){await jf.signOut();location.replace('login.html')});
 })();
 </script>
 </body>

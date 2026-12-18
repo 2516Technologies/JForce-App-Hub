@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · J Force App Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--surface:#faf8fb;--line:#e6e0ea;--fg:#151017;--muted:#6a6272;--brand:#684680;--btn:#684680;--btn-fg:#ffffff;--soft:#efe9f4;--display:'Playfair Display',Georgia,'Times New Roman',serif;--body:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif}
+[data-theme="dark"]{--bg:#141018;--surface:#1c1722;--line:#352d3d;--fg:#f2eef5;--muted:#a79eb0;--brand:#c6a9e0;--btn:#7f5aa1;--btn-fg:#ffffff;--soft:#2a2133}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5;transition:background .2s,color .2s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.box{max-width:400px;margin:0 auto;padding:clamp(32px,8vw,72px) 16px}
+h1{font-family:var(--display);font-weight:500;font-size:32px;margin:0 0 8px}
+.lede{color:var(--muted);font-size:14px;margin:0 0 24px}
+form{display:none;flex-direction:column;gap:14px}
+form.on{display:flex}
+label{font-size:12.5px;font-weight:600;display:flex;flex-direction:column;gap:6px}
+input{font:400 16px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+input:focus-visible,.primary:focus-visible,.link:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.primary{font:600 14px var(--body);border:0;border-radius:999px;padding:13px;background:var(--btn);color:var(--btn-fg);cursor:pointer}
+.primary:disabled{opacity:.6;cursor:default}
+.link{font:600 13px var(--body);border:0;background:none;color:var(--brand);cursor:pointer;padding:4px;text-decoration:none;text-align:center}
+.msg{font-size:13px;margin:16px 0 0;min-height:1.5em}
+.msg.err{color:#b3261e}[data-theme="dark"] .msg.err{color:#ffb4ab}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,4vw,40px);border-bottom:1px solid var(--line)}
+.mark{white-space:nowrap;font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:.01em;color:var(--fg);display:flex;align-items:baseline;gap:8px}
+.mark b{color:var(--brand);font-weight:600}
+.mark small{font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.mode button{font:600 12px var(--body);border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg)}
+.mode button:focus-visible,.app:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+<header class="top">
+  <div class="mark"><span>J <b>Force</b></span><small>App Portal</small></div>
+  <div class="mode" role="group" aria-label="Color mode">
+    <button type="button" id="m-light" aria-pressed="true">Light</button>
+    <button type="button" id="m-dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+<main class="box">
+  <h1 id="title">Sign in</h1>
+  <p class="lede" id="lede">Use your J Force email and password.</p>
+
+  <form id="f-signin" class="on">
+    <label>Email<input type="email" name="email" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="primary">Sign in</button>
+    <button class="link" type="button" data-view="forgot">Forgot password?</button>
+  </form>
+
+  <form id="f-forgot">
+    <label>Email<input type="email" name="email" autocomplete="username" required></label>
+    <button class="primary">Send reset link</button>
+    <button class="link" type="button" data-view="signin">Back to sign in</button>
+  </form>
+
+  <form id="f-new">
+    <label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Confirm new password<input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+    <button class="primary">Save password</button>
+    <a class="link" href="index.html">Cancel</a>
+  </form>
+
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</main>
+<script>
+(function(){
+  var root=document.documentElement, L=document.getElementById('m-light'), D=document.getElementById('m-dark');
+  function set(t,save){
+    if(t==='dark'){root.setAttribute('data-theme','dark')}else{root.removeAttribute('data-theme')}
+    L.setAttribute('aria-pressed',String(t!=='dark'));D.setAttribute('aria-pressed',String(t==='dark'));
+    if(save){try{localStorage.setItem('jf-portal-theme',t)}catch(e){}}
+  }
+  var saved=null;try{saved=localStorage.getItem('jf-portal-theme')}catch(e){}
+  set(saved==='dark'?'dark':'light',false);
+  L.addEventListener('click',function(){set('light',true)});
+  D.addEventListener('click',function(){set('dark',true)});
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script>
+(function(){
+  var msg=document.getElementById('msg');
+  var COPY={signin:['Sign in','Use your J Force email and password.'],
+    forgot:['Forgot password','Enter your email and we will send you a reset link.'],
+    new:['Set a new password','Use at least 8 characters.']};
+  function say(text,err){msg.textContent=text||'';msg.className='msg'+(err?' err':'')}
+  function view(v){
+    document.querySelectorAll('form').forEach(function(f){f.classList.toggle('on',f.id==='f-'+v)});
+    document.getElementById('title').textContent=COPY[v][0];
+    document.getElementById('lede').textContent=COPY[v][1];
+    say('');
+  }
+  document.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){view(b.dataset.view)})});
+  function submit(id,fn){
+    var f=document.getElementById(id);
+    f.addEventListener('submit',async function(e){
+      e.preventDefault();var btn=f.querySelector('.primary');btn.disabled=true;say('');
+      try{await fn(f)}catch(x){say('Something went wrong. Please try again.',true)}
+      btn.disabled=false;
+    });
+  }
+  if(!window.jf){say('Sign in could not load. Refresh the page.',true);return}
+
+  var params=new URLSearchParams(location.search);
+  if(jf.linkError){view('forgot');say('That reset link has expired or was already used. Request a new one.',true)}
+  else if(jf.recovery||params.has('change')){
+    jf.client.auth.getSession().then(function(r){
+      if(r.data.session){view('new')}else{view('signin');say('Sign in first to change your password.')}
+    });
+  }else{
+    jf.profile().then(function(p){if(p)location.replace('index.html')});
+    if(params.has('denied'))say('That account does not have portal access.',true);
+  }
+
+  submit('f-signin',async function(f){
+    var r=await jf.client.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+    if(r.error){say(r.error.status===400?'Email or password is incorrect.':'Could not sign in. Please try again.',true);return}
+    if(!await jf.profile()){await jf.signOut();say('That account does not have portal access.',true);return}
+    location.replace('index.html');
+  });
+  submit('f-forgot',async function(f){
+    var r=await jf.client.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.origin+location.pathname});
+    if(r.error){say(r.error.status===429?'Too many requests. Wait a few minutes and try again.':'Could not send the link. Please try again.',true);return}
+    say('If that email has an account, a reset link is on its way.');
+  });
+  submit('f-new',async function(f){
+    if(f.password.value!==f.confirm.value){say('The passwords do not match.',true);return}
+    var r=await jf.client.auth.updateUser({password:f.password.value});
+    if(r.error){say(r.error.message,true);return}
+    say('Password saved. Opening the portal…');
+    setTimeout(function(){location.replace('index.html')},1200);
+  });
+})();
+</script>
+</body>
+</html>
